@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>kicashop Dubai — Nước Hoa & Tinh Dầu Dubai Chính Hãng</title>
+  <meta name="description" content="Chuyên nước hoa Dubai chính hãng Lattafa, Armaf, Afnan và tinh dầu Dubai lưu hương 8–14 giờ. Đủ Fullbox và chiết 10ml. Freeship toàn quốc từ 2 sản phẩm.">
+  <meta property="og:title" content="kicashop Dubai — Nước Hoa & Tinh Dầu Dubai Chính Hãng">
+  <meta property="og:description" content="Lưu hương 8–14 giờ, kiểm tra hàng trước khi thanh toán. Freeship toàn quốc từ 2 sản phẩm.">
+  <meta property="og:image" content="images/banner-1.jpg">
+  <meta property="og:type" content="website">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Thanh thông báo trên cùng -->
+  <div class="topbar">
+    <div class="container topbar-inner">
+      <span>Freeship toàn quốc từ 2 sản phẩm · Kiểm tra hàng trước khi thanh toán</span>
+      <a href="tel:0818616361" id="topbarPhone">Hotline / Zalo: 0818.616.361</a>
+    </div>
+  </div>
+
+  <!-- Header chính -->
+  <header class="site-header">
+    <div class="container header-main">
+      <a href="#" class="brand">
+        <span class="brand-name" id="brandNameText">kicashop Dubai</span>
+        <span class="brand-sub" id="brandSubText">Nước hoa & Tinh dầu chính hãng</span>
+      </a>
+
+      <div class="header-search">
+        <label for="searchInput" class="sr-only">Tìm kiếm nước hoa</label>
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="Tìm tên chai, hãng (Lattafa, Armaf, Afnan...) hoặc mùi hương..."
+          autocomplete="off"
+        >
+      </div>
+
+      <button type="button" class="cart-trigger" id="openCartBtn" aria-label="Mở giỏ hàng">
+        <span>Giỏ hàng</span>
+        <span class="cart-badge" id="headerCartCount">0</span>
+      </button>
+    </div>
+
+    <nav class="cat-nav" aria-label="Danh mục nước hoa">
+      <div class="container cat-nav-inner">
+        <a href="#danh-muc-nu">Nước Hoa Nữ</a>
+        <a href="#danh-muc-nam">Nước Hoa Nam</a>
+        <a href="#danh-muc-tinh-dau-unisex">Tinh Dầu & Unisex</a>
+        <a href="#cau-chuyen">Nghệ Thuật Hương Dubai</a>
+        <a href="#lien-he">Tư Vấn Chọn Mùi</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Banner trượt tràn ngang -->
+    <section class="hero-slider" aria-label="Bộ sưu tập nổi bật">
+      <div class="slider-track" id="sliderTrack">
+        <!-- Render bằng JS -->
+      </div>
+      <button type="button" class="slider-arrow slider-prev" id="sliderPrev" aria-label="Banner trước">‹</button>
+      <button type="button" class="slider-arrow slider-next" id="sliderNext" aria-label="Banner tiếp theo">›</button>
+      <div class="slider-dots" id="sliderDots" role="tablist" aria-label="Chọn banner"></div>
+    </section>
+
+    <!-- Dải 4 cam kết -->
+    <section class="promises" aria-label="Cam kết cửa hàng">
+      <div class="container promises-grid">
+        <div class="promise-item">
+          <strong>Chuẩn nội địa Dubai</strong>
+          <span>Hàng chính hãng Lattafa, Armaf, Afnan, Khadlaj nguyên seal.</span>
+        </div>
+        <div class="promise-item">
+          <strong>Lưu hương 8–14 giờ</strong>
+          <span>Hàm lượng tinh dầu cao, bám tỏa tốt cả trên da lẫn quần áo.</span>
+        </div>
+        <div class="promise-item">
+          <strong>Kiểm hàng trước khi trả</strong>
+          <span>Được mở xem đúng chai, nguyên vẹn mới thanh toán tiền.</span>
+        </div>
+        <div class="promise-item">
+          <strong>Freeship từ 2 sản phẩm</strong>
+          <span>Giao nhanh TP.HCM trong ngày & COD toàn quốc 2–3 ngày.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Khu vực tìm kiếm (chỉ hiện khi gõ từ khóa) -->
+    <section class="search-results-section" id="searchResultsSection" hidden>
+      <div class="container">
+        <div class="cat-heading-row">
+          <div>
+            <h2 id="searchResultsTitle">Kết quả tìm kiếm</h2>
+            <p class="cat-subtitle" id="searchResultsSub"></p>
+          </div>
+          <button type="button" class="btn btn-outline" id="clearSearchBtn">Xóa tìm kiếm</button>
+        </div>
+        <div class="product-grid" id="searchResultsGrid"></div>
+      </div>
+    </section>
+
+    <!-- Các hàng danh mục sản phẩm (chia khu rõ ràng kiểu Anh Hòa Bakery) -->
+    <div id="categorySectionsContainer">
+      <!-- Render bằng JS -->
+    </div>
+
+    <!-- Câu chuyện hương thơm -->
+    <section class="story-section" id="cau-chuyen">
+      <div class="container story-grid">
+        <figure class="story-media">
+          <img
+            src="images/perfume-oil.jpg"
+            alt="Tinh dầu nước hoa Dubai vỏ vàng chạm khắc thủ công"
+            width="900"
+            height="1200"
+            loading="lazy"
+          >
+        </figure>
+        <div class="story-copy">
+          <p class="story-kicker">Nghệ thuật điều hương Trung Đông</p>
+          <h2>Vì sao nước hoa Dubai luôn được yêu thích?</h2>
+          <p>
+            Nước hoa Trung Đông nổi tiếng với nồng độ tinh dầu dồi dào, kết hợp hài hòa giữa
+            vani, hổ phách, hoa hồng Damascus và gỗ trầm hương Oud. Nhờ đó mùi hương vừa có chiều sâu
+            sang trọng, vừa lưu hương vượt trội suốt cả ngày dài với mức giá dễ tiếp cận.
+          </p>
+          <ul class="story-points">
+            <li>
+              <strong>Có sẵn ống chiết 10ml dùng thử</strong>
+              <span>Dễ dàng trải nghiệm 2–3 mùi trước khi chọn mua chai Fullbox 100ml.</span>
+            </li>
+            <li>
+              <strong>Tư vấn mùi theo cá tính</strong>
+              <span>Nhắn Zalo cho shop biết bạn thích ngọt nhẹ, tươi mát hay trầm ấm để được gợi ý chuẩn gu.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Khu vực liên hệ & tư vấn -->
+    <section class="contact-section" id="lien-he">
+      <div class="container contact-box">
+        <div>
+          <h2>Cần tư vấn chọn mùi hợp gu?</h2>
+          <p>
+            Nhắn ngay cho kicashop Dubai để được tư vấn mùi hợp đi làm, hẹn hò hoặc làm quà tặng sang trọng.
+          </p>
+          <p class="contact-meta" id="deliveryScopeText">Giao nhanh nội thành TP.HCM & Ship COD toàn quốc</p>
+        </div>
+        <div class="contact-actions">
+          <a href="tel:0818616361" class="contact-phone" id="contactPhoneLink">0818.616.361</a>
+          <a href="https://zalo.me/0818616361" target="_blank" rel="noopener" class="btn btn-primary" id="contactZaloBtn">
+            Nhắn Zalo tư vấn ngay
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <span class="footer-brand">kicashop Dubai</span>
+        <p class="footer-note">Nước hoa & Tinh dầu Dubai chính hãng · Giao hàng toàn quốc</p>
+      </div>
+      <p class="footer-copy">© <span id="currentYear">2026</span> kicashop Dubai · Hotline / Zalo: 0818.616.361</p>
+    </div>
+  </footer>
+
+  <!-- Thanh giỏ hàng nổi trên điện thoại -->
+  <div class="mobile-cart-bar" id="mobileCartBar" hidden>
+    <button type="button" class="mobile-cart-btn" id="mobileCartBtn">
+      <span>Giỏ hàng (<strong id="mobileCartCount">0</strong> sản phẩm)</span>
+      <strong id="mobileCartTotal">0đ</strong>
+    </button>
+  </div>
+
+  <!-- Modal chi tiết sản phẩm (có chọn dung tích + xem 3 tầng hương) -->
+  <div class="modal-backdrop" id="productModal" hidden aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalProductTitle">
+      <button type="button" class="icon-close modal-close" id="closeProductModal" aria-label="Đóng chi tiết">×</button>
+      <div id="productModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Ngăn kéo Giỏ hàng & Đặt hàng -->
+  <div class="drawer-backdrop" id="cartDrawer" hidden aria-hidden="true">
+    <aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+      <div class="drawer-head">
+        <h2 id="cartTitle">Giỏ hàng của bạn</h2>
+        <button type="button" class="icon-close" id="closeCartBtn" aria-label="Đóng giỏ hàng">×</button>
+      </div>
+
+      <div class="freeship-banner" id="freeshipBanner">
+        Chọn từ 2 sản phẩm để được miễn phí giao hàng toàn quốc.
+      </div>
+
+      <div class="drawer-scroll">
+        <div id="cartItemsContainer" class="cart-items"></div>
+
+        <form id="checkoutForm" class="checkout-form" hidden>
+          <h3>Thông tin giao hàng</h3>
+
+          <div class="form-field">
+            <label for="customerName">Họ và tên *</label>
+            <input type="text" id="customerName" required placeholder="Nhập họ tên người nhận">
+          </div>
+
+          <div class="form-field">
+            <label for="customerPhone">Số điện thoại / Zalo *</label>
+            <input type="tel" id="customerPhone" required placeholder="09xx xxx xxx" inputmode="tel">
+          </div>
+
+          <div class="form-field">
+            <label for="customerAddress">Địa chỉ nhận hàng *</label>
+            <input type="text" id="customerAddress" required placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành">
+          </div>
+
+          <div class="form-field">
+            <label for="customerNote">Ghi chú thêm (không bắt buộc)</label>
+            <textarea id="customerNote" rows="2" placeholder="Ví dụ: Gói làm quà tặng, ghi tên 3 mùi nếu đặt set chiết..."></textarea>
+          </div>
+
+          <div class="order-summary">
+            <div class="summary-row">
+              <span>Tổng số lượng</span>
+              <span id="summaryItemCount">0 sản phẩm</span>
+            </div>
+            <div class="summary-row">
+              <span>Phí giao hàng</span>
+              <span id="summaryShipping">Báo phí khi xác nhận</span>
+            </div>
+            <div class="summary-row summary-total">
+              <span>Tạm tính</span>
+              <strong id="summaryTotalPrice">0đ</strong>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full" id="submitOrderBtn">
+            Đặt hàng & Mở Zalo gửi shop
+          </button>
+          <p class="form-hint">
+            Đơn hàng sẽ được lưu tự động và sao chép sẵn nội dung để bạn dán gửi nhanh vào Zalo shop.
+          </p>
+        </form>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Modal xác nhận đặt hàng thành công -->
+  <div class="modal-backdrop" id="successModal" hidden aria-hidden="true">
+    <div class="modal-dialog modal-dialog-sm" role="dialog" aria-modal="true" aria-labelledby="successTitle">
+      <button type="button" class="icon-close modal-close" id="closeSuccessModal" aria-label="Đóng">×</button>
+      <div class="success-content">
+        <p class="success-code" id="successOrderCode">Mã đơn: DB-0000</p>
+        <h2 id="successTitle">Đã tạo đơn hàng</h2>
+        <p class="success-desc" id="successStatusMsg"></p>
+        <pre class="order-preview" id="successOrderText"></pre>
+        <div class="success-actions">
+          <a href="https://zalo.me/0818616361" target="_blank" rel="noopener" class="btn btn-primary btn-full" id="successZaloBtn">
+            Mở Zalo gửi đơn ngay
+          </a>
+          <button type="button" class="btn btn-outline btn-full" id="copyOrderAgainBtn">
+            Sao chép lại nội dung đơn
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="config.js"></script>
+  <script src="products.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
