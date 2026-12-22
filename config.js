@@ -18,5 +18,5 @@ window.DUBAI_CONFIG = {
    * Dán link Web App từ Google Apps Script (bảng tính mới dành riêng cho Nước Hoa Dubai) vào đây.
    * Xem hướng dẫn trong file HUONG_DAN_DUA_LEN_GITHUB.md.
    */
-  googleSheetsWebAppUrl: ""
+  googleSheetsWebAppUrl: "https://script.google.com/macros/s/AKfycbzyXSqAzitiMPUIcZVRAZ2MTU-a5mDb4N2TuuaIqDe71i-Av_G_6ze3U3q62sgP1Pvb7w/exec"
 };
