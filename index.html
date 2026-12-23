@@ -55,6 +55,7 @@
         <a href="#danh-muc-nu">Nước Hoa Nữ</a>
         <a href="#danh-muc-nam">Nước Hoa Nam</a>
         <a href="#danh-muc-tinh-dau-unisex">Tinh Dầu & Unisex</a>
+        <a href="#goi-y-mui">Gợi Ý Mùi</a>
         <a href="#danh-gia">Đánh Giá</a>
         <a href="#cau-chuyen">Nghệ Thuật Hương Dubai</a>
         <a href="#lien-he">Tư Vấn Chọn Mùi</a>
@@ -140,6 +141,58 @@
           <button type="button" class="btn btn-outline" id="clearSearchBtn">Đặt lại bộ lọc</button>
         </div>
         <div class="product-grid" id="searchResultsGrid"></div>
+      </div>
+    </section>
+
+    <!-- Bộ gợi ý chọn mùi nhanh (3 chạm chọn đúng chai hợp gu) -->
+    <section class="quiz-section" id="goi-y-mui" aria-label="Gợi ý chọn mùi nước hoa">
+      <div class="container">
+        <div class="quiz-box">
+          <div class="quiz-head">
+            <div>
+              <p class="quiz-kicker">Chưa biết chọn chai nào?</p>
+              <h2>Gợi ý mùi hợp gu trong 10 giây</h2>
+              <p class="quiz-sub">Chọn nhanh 3 sở thích bên dưới — hệ thống tự lọc ra 3 chai hợp nhất với bạn.</p>
+            </div>
+            <button type="button" class="btn btn-outline" id="resetQuizBtn" hidden>Chọn lại</button>
+          </div>
+
+          <div class="quiz-steps">
+            <div class="quiz-step">
+              <span class="quiz-step-label">1. Bạn tìm mùi cho ai?</span>
+              <div class="quiz-options" data-quiz-group="gender">
+                <button type="button" class="quiz-opt" data-value="nu">Nữ</button>
+                <button type="button" class="quiz-opt" data-value="nam">Nam</button>
+                <button type="button" class="quiz-opt" data-value="unisex">Unisex / Tinh dầu</button>
+                <button type="button" class="quiz-opt" data-value="any">Sao cũng được</button>
+              </div>
+            </div>
+
+            <div class="quiz-step">
+              <span class="quiz-step-label">2. Gu mùi bạn thích?</span>
+              <div class="quiz-options" data-quiz-group="scent">
+                <button type="button" class="quiz-opt" data-value="sweet">Ngọt ấm, vani</button>
+                <button type="button" class="quiz-opt" data-value="fresh">Tươi mát, sạch sẽ</button>
+                <button type="button" class="quiz-opt" data-value="floral">Hoa cỏ, thanh lịch</button>
+                <button type="button" class="quiz-opt" data-value="woody">Trầm sang, cá tính</button>
+              </div>
+            </div>
+
+            <div class="quiz-step">
+              <span class="quiz-step-label">3. Bạn hay dùng dịp nào?</span>
+              <div class="quiz-options" data-quiz-group="occasion">
+                <button type="button" class="quiz-opt" data-value="daily">Đi làm / Hằng ngày</button>
+                <button type="button" class="quiz-opt" data-value="date">Hẹn hò / Đi chơi</button>
+                <button type="button" class="quiz-opt" data-value="party">Tiệc tối / Quà tặng</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="quiz-result" id="quizResult" hidden>
+            <p class="quiz-result-heading" id="quizResultHeading">Gợi ý chuẩn gu cho bạn:</p>
+            <div class="quiz-result-grid" id="quizResultGrid"></div>
+          </div>
+        </div>
       </div>
     </section>
 

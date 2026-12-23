@@ -12,6 +12,7 @@
     brandFilter: "all",
     priceFilter: "all",
     sortBy: "default",
+    quiz: { gender: "", scent: "", occasion: "" },
     cart: loadCart(), // { "productId::variantIndex": qty }
     lastOrderText: ""
   };
@@ -29,6 +30,10 @@
   const brandFilterPillsEl = document.getElementById("brandFilterPills");
   const priceFilterPillsEl = document.getElementById("priceFilterPills");
   const sortSelectEl = document.getElementById("sortSelect");
+  const quizResultEl = document.getElementById("quizResult");
+  const quizResultHeadingEl = document.getElementById("quizResultHeading");
+  const quizResultGridEl = document.getElementById("quizResultGrid");
+  const resetQuizBtnEl = document.getElementById("resetQuizBtn");
 
   const headerCartCountEl = document.getElementById("headerCartCount");
   const mobileCartBarEl = document.getElementById("mobileCartBar");
@@ -217,6 +222,109 @@
         </div>
       </article>
     `;
+  }
+
+  // ===== Scent Finder Quiz =====
+  function scoreProductForQuiz(product, quiz) {
+    let score = 0;
+    const reasons = [];
+    const fullText = [
+      product.name,
+      product.shortDesc,
+      product.occasion,
+      product.badge,
+      product.notes ? product.notes.top : "",
+      product.notes ? product.notes.middle : "",
+      product.notes ? product.notes.base : ""
+    ]
+      .join(" ")
+      .toLowerCase();
+
+    if (quiz.gender === "nu") {
+      if (product.category === "nu") { score += 5; reasons.push("Chuẩn dòng Nữ"); }
+      else if (product.category === "tinh-dau-unisex") { score += 2; }
+    } else if (quiz.gender === "nam") {
+      if (product.category === "nam") { score += 5; reasons.push("Chuẩn dòng Nam"); }
+      else if (product.category === "tinh-dau-unisex") { score += 2; }
+    } else if (quiz.gender === "unisex") {
+      if (product.category === "tinh-dau-unisex") { score += 5; reasons.push("Dòng Unisex / Tinh dầu"); }
+      else if (/unisex/i.test(fullText)) { score += 4; }
+    } else if (quiz.gender === "any") {
+      score += 2;
+    }
+
+    const scentMap = {
+      sweet: { regex: /vani|caramel|ngọt|mật ong|chà là|kẹo|sữa|quế|tonka|sô-cô-la/i, label: "Đúng tông ngọt ấm" },
+      fresh: { regex: /tươi|mát|cam|chanh|quýt|bưởi|dứa|táo|sạch|mùa hè|nho/i, label: "Đúng tông tươi mát" },
+      floral: { regex: /hoa hồng|hoa nhài|hoa lan|hoa trắng|hoa cam|thanh lịch|tiểu thư|dịu/i, label: "Đúng tông hoa thanh lịch" },
+      woody: { regex: /trầm|oud|gỗ|tiêu|cà phê|khói|hổ phách|hoắc hương|mạnh mẽ|quyền lực/i, label: "Đúng tông trầm sang" }
+    };
+    if (quiz.scent && scentMap[quiz.scent]) {
+      if (scentMap[quiz.scent].regex.test(fullText)) {
+        score += 4;
+        reasons.push(scentMap[quiz.scent].label);
+      }
+    }
+
+    const occMap = {
+      daily: { regex: /đi làm|công sở|văn phòng|hằng ngày|dễ dùng/i, label: "Hợp dùng đi làm" },
+      date: { regex: /hẹn hò|đi chơi|cuốn hút|nịnh mũi/i, label: "Hợp đi hẹn hò" },
+      party: { regex: /tiệc|sự kiện|quà tặng|sang trọng|nổi bật/i, label: "Hợp tiệc tối / quà tặng" }
+    };
+    if (quiz.occasion && occMap[quiz.occasion]) {
+      if (occMap[quiz.occasion].regex.test(fullText)) {
+        score += 3;
+        reasons.push(occMap[quiz.occasion].label);
+      }
+    }
+
+    return { product, score, reason: reasons.slice(0, 2).join(" · ") || "Mùi hương được yêu thích" };
+  }
+
+  function renderQuizResults() {
+    if (!quizResultEl || !quizResultGridEl) return;
+    const { gender, scent, occasion } = state.quiz;
+    const anyChosen = Boolean(gender || scent || occasion);
+    if (resetQuizBtnEl) resetQuizBtnEl.hidden = !anyChosen;
+
+    if (!anyChosen) {
+      quizResultEl.hidden = true;
+      return;
+    }
+
+    const ranked = PRODUCTS.map((p) => scoreProductForQuiz(p, state.quiz))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 3);
+
+    quizResultEl.hidden = false;
+    quizResultHeadingEl.textContent = "Top 3 chai hợp gu nhất dành cho bạn:";
+    quizResultGridEl.innerHTML = ranked
+      .map(({ product, reason }) => {
+        const minPrice = Math.min(...product.variants.map((v) => v.price));
+        return `
+          <article class="product-card">
+            <button type="button" class="product-thumb" data-action="detail" data-id="${product.id}">
+              <img src="${product.image}" alt="${escapeHtml(product.name)}" width="750" height="1000" loading="lazy">
+              ${product.badge ? `<span class="product-badge">${escapeHtml(product.badge)}</span>` : ""}
+            </button>
+            <div class="product-body">
+              <span class="quiz-match-tag">${escapeHtml(reason)}</span>
+              <button type="button" class="product-title-btn" data-action="detail" data-id="${product.id}">
+                ${escapeHtml(product.name)}
+              </button>
+              <p class="product-desc">${escapeHtml(product.shortDesc)}</p>
+              <div class="product-price-row">
+                <span class="product-price">Từ ${formatVND(minPrice)}</span>
+                <span class="product-size-hint">Lưu hương ${escapeHtml(product.longevity)}</span>
+              </div>
+              <button type="button" class="card-add-btn" data-action="detail" data-id="${product.id}">
+                Xem tầng hương & Chọn mua
+              </button>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
   }
 
   function renderReviews() {
@@ -607,6 +715,29 @@
 
   catContainerEl.addEventListener("click", handleProductAreaClick);
   searchResultsGridEl.addEventListener("click", handleProductAreaClick);
+  if (quizResultGridEl) quizResultGridEl.addEventListener("click", handleProductAreaClick);
+
+  document.querySelectorAll("[data-quiz-group]").forEach((groupEl) => {
+    groupEl.addEventListener("click", (e) => {
+      const btn = e.target.closest(".quiz-opt");
+      if (!btn) return;
+      const group = groupEl.dataset.quizGroup;
+      const val = btn.dataset.value;
+      state.quiz[group] = state.quiz[group] === val ? "" : val;
+      groupEl.querySelectorAll(".quiz-opt").forEach((b) => {
+        b.classList.toggle("is-active", b.dataset.value === state.quiz[group]);
+      });
+      renderQuizResults();
+    });
+  });
+
+  if (resetQuizBtnEl) {
+    resetQuizBtnEl.addEventListener("click", () => {
+      state.quiz = { gender: "", scent: "", occasion: "" };
+      document.querySelectorAll(".quiz-opt").forEach((b) => b.classList.remove("is-active"));
+      renderQuizResults();
+    });
+  }
 
   searchInputEl.addEventListener("input", () => applyFilters());
 
@@ -826,6 +957,7 @@
         renderBrandFilters();
         renderCategorySections();
         applyFilters();
+        renderQuizResults();
         renderCart();
       }
     } catch {
