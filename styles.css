@@ -1163,6 +1163,49 @@ button {
   gap: 10px;
 }
 
+/* VietQR Box */
+.vietqr-box {
+  margin: 0 0 16px;
+  padding: 16px;
+  background: var(--bg-ivory);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  text-align: center;
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+
+.vietqr-box[hidden] {
+  display: none;
+}
+
+.vietqr-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--bg-cocoa);
+}
+
+.vietqr-img {
+  width: 220px;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-soft);
+  background: #FFFFFF;
+}
+
+.vietqr-meta {
+  font-size: 12.5px;
+  color: var(--ink-sub);
+  line-height: 1.5;
+}
+
+.vietqr-meta strong {
+  color: var(--ink-main);
+}
+
 /* Mobile bar & toast */
 .mobile-cart-bar {
   position: fixed;

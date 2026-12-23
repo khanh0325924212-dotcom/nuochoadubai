@@ -265,6 +265,14 @@
         <h2 id="successTitle">Đã tạo đơn hàng</h2>
         <p class="success-desc" id="successStatusMsg"></p>
         <pre class="order-preview" id="successOrderText"></pre>
+        <div class="vietqr-box" id="vietqrBox" hidden>
+          <p class="vietqr-title">Quét mã VietQR nếu bạn muốn chuyển khoản trước</p>
+          <img id="vietqrImg" class="vietqr-img" src="" alt="Mã VietQR thanh toán đơn hàng" width="240" height="240">
+          <div class="vietqr-meta" id="vietqrMeta"></div>
+          <button type="button" class="btn btn-outline btn-full" id="copyBankAccBtn">
+            Sao chép số tài khoản
+          </button>
+        </div>
         <div class="success-actions">
           <a href="https://zalo.me/0818616361" target="_blank" rel="noopener" class="btn btn-primary btn-full" id="successZaloBtn">
             Mở Zalo gửi đơn ngay

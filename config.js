@@ -15,8 +15,22 @@ window.DUBAI_CONFIG = {
   freeShipNote: "Miễn phí giao hàng toàn quốc khi đặt từ 2 sản phẩm",
 
   /**
-   * Dán link Web App từ Google Apps Script (bảng tính mới dành riêng cho Nước Hoa Dubai) vào đây.
-   * Xem hướng dẫn trong file HUONG_DAN_DUA_LEN_GITHUB.md.
+   * Dán link Web App từ Google Apps Script vào đây.
+   * Link này vừa dùng để lưu đơn + báo Gmail, vừa tự tải bảng giá mới nhất từ tab "SanPham".
    */
-  googleSheetsWebAppUrl: "https://script.google.com/macros/s/AKfycbzyXSqAzitiMPUIcZVRAZ2MTU-a5mDb4N2TuuaIqDe71i-Av_G_6ze3U3q62sgP1Pvb7w/exec"
+  googleSheetsWebAppUrl: "",
+
+  // Tự động đồng bộ danh sách sản phẩm & giá từ tab "SanPham" trên Google Sheets
+  loadProductsFromSheet: true,
+
+  /**
+   * Thông tin VietQR (tự tạo mã QR điền sẵn số tiền + mã đơn sau khi khách đặt hàng).
+   * Để trống bankId hoặc accountNo nếu bạn chưa muốn hiện mã QR chuyển khoản.
+   * Mã bankId phổ biến: "MB", "VCB", "TCB", "ACB", "BIDV", "ICB" (VietinBank), "VPB", "TPB", "STB" (Sacombank), "VIB"
+   */
+  vietQR: {
+    bankId: "",
+    accountNo: "",
+    accountName: "" // Viết hoa không dấu, ví dụ: "TRAN QUOC KHANH"
+  }
 };

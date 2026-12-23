@@ -2,8 +2,9 @@
   const CONFIG = window.DUBAI_CONFIG || {};
   const BANNERS = window.DUBAI_BANNERS || [];
   const CATEGORIES = window.DUBAI_CATEGORIES || [];
-  const PRODUCTS = window.DUBAI_PRODUCTS || [];
+  let PRODUCTS = Array.isArray(window.DUBAI_PRODUCTS) ? [...window.DUBAI_PRODUCTS] : [];
   const STORAGE_KEY = "kicashop_dubai_cart_v1";
+  const SHEET_CACHE_KEY = "kicashop_dubai_sheet_products_v1";
 
   const state = {
     slideIndex: 0,
@@ -43,6 +44,10 @@
   const successStatusMsgEl = document.getElementById("successStatusMsg");
   const successOrderTextEl = document.getElementById("successOrderText");
   const successZaloBtnEl = document.getElementById("successZaloBtn");
+  const vietqrBoxEl = document.getElementById("vietqrBox");
+  const vietqrImgEl = document.getElementById("vietqrImg");
+  const vietqrMetaEl = document.getElementById("vietqrMeta");
+  const copyBankAccBtnEl = document.getElementById("copyBankAccBtn");
 
   const toastEl = document.getElementById("toast");
   let toastTimer = null;
@@ -612,6 +617,24 @@
     successOrderTextEl.textContent = orderText;
     successZaloBtnEl.href = CONFIG.zaloUrl || "https://zalo.me/0818616361";
 
+    // Hiển thị VietQR nếu shop đã cấu hình số tài khoản trong config.js
+    const qr = CONFIG.vietQR || {};
+    if (qr.bankId && qr.accountNo) {
+      const bankId = encodeURIComponent(qr.bankId.trim());
+      const accNo = encodeURIComponent(qr.accountNo.trim());
+      const addInfo = encodeURIComponent(order.orderCode);
+      const accName = encodeURIComponent((qr.accountName || "").trim());
+      vietqrImgEl.src = `https://img.vietqr.io/image/${bankId}-${accNo}-compact2.png?amount=${order.totalPrice}&addInfo=${addInfo}&accountName=${accName}`;
+      vietqrMetaEl.innerHTML = `
+        <div>Ngân hàng: <strong>${escapeHtml(qr.bankId)}</strong> · STK: <strong>${escapeHtml(qr.accountNo)}</strong></div>
+        ${qr.accountName ? `<div>Chủ TK: <strong>${escapeHtml(qr.accountName)}</strong></div>` : ""}
+        <div>Số tiền: <strong>${formatVND(order.totalPrice)}</strong> · Nội dung: <strong>${escapeHtml(order.orderCode)}</strong></div>
+      `;
+      vietqrBoxEl.hidden = false;
+    } else {
+      vietqrBoxEl.hidden = true;
+    }
+
     const msgParts = [];
     if (sheetRes.sent) msgParts.push("Đơn đã được lưu vào hệ thống của shop.");
     msgParts.push(
@@ -628,6 +651,56 @@
     const ok = await copyToClipboard(state.lastOrderText);
     showToast(ok ? "Đã sao chép nội dung đơn hàng" : "Không thể sao chép tự động");
   });
+
+  if (copyBankAccBtnEl) {
+    copyBankAccBtnEl.addEventListener("click", async () => {
+      const accNo = CONFIG.vietQR && CONFIG.vietQR.accountNo ? CONFIG.vietQR.accountNo.trim() : "";
+      if (!accNo) return;
+      const ok = await copyToClipboard(accNo);
+      showToast(ok ? `Đã sao chép STK: ${accNo}` : "Không thể sao chép tự động");
+    });
+  }
+
+  // Đồng bộ sản phẩm & giá mới nhất từ tab "SanPham" trên Google Sheets (không làm chậm lúc mở trang)
+  async function syncProductsFromSheet() {
+    const baseUrl = (CONFIG.googleSheetsWebAppUrl || "").trim();
+    if (!baseUrl || CONFIG.loadProductsFromSheet === false) return;
+
+    // Ưu tiên nạp cache phiên gần nhất nếu có
+    try {
+      const cached = sessionStorage.getItem(SHEET_CACHE_KEY);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          PRODUCTS = parsed;
+          renderCategorySections();
+          renderCart();
+        }
+      }
+    } catch {
+      // ignore
+    }
+
+    try {
+      const sep = baseUrl.includes("?") ? "&" : "?";
+      const res = await fetch(`${baseUrl}${sep}action=products`, { method: "GET" });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data && data.ok && Array.isArray(data.products) && data.products.length > 0) {
+        PRODUCTS = data.products;
+        try {
+          sessionStorage.setItem(SHEET_CACHE_KEY, JSON.stringify(PRODUCTS));
+        } catch {
+          // ignore
+        }
+        renderCategorySections();
+        if (searchInputEl.value.trim()) handleSearch(searchInputEl.value);
+        renderCart();
+      }
+    } catch {
+      // Giữ nguyên danh sách từ products.js nếu mạng chậm hoặc chưa bật tab SanPham
+    }
+  }
 
   // Apply config
   function applyConfig() {
@@ -655,4 +728,5 @@
   renderSlider();
   renderCategorySections();
   renderCart();
+  syncProductsFromSheet();
 })();
