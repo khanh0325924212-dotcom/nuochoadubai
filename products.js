@@ -294,3 +294,37 @@ window.DUBAI_PRODUCTS = [
     ]
   }
 ];
+
+/**
+ * Đánh giá của khách hàng — bạn có thể thay bằng nhận xét thật của khách shop mình tại đây.
+ */
+window.DUBAI_REVIEWS = [
+  {
+    name: "Chị Minh Thư",
+    area: "Bình Tân, TP.HCM",
+    product: "Lattafa Yara Hồng (100ml)",
+    rating: 5,
+    comment: "Mùi ngọt dịu kiểu vani kem rất dễ chịu, không bị nồng gắt. Mình xịt đi làm từ 8h sáng tới chiều về áo vẫn còn thoang thoảng."
+  },
+  {
+    name: "Anh Hoàng Nam",
+    area: "Tân Phú, TP.HCM",
+    product: "Club de Nuit Intense Man",
+    rating: 5,
+    comment: "Shop gói chống sốc kỹ, được mở kiểm tra nguyên seal mới thanh toán nên rất yên tâm. Mùi nam tính, bám tốt tầm 9–10 tiếng."
+  },
+  {
+    name: "Bạn Ngọc Hân",
+    area: "Quận 7, TP.HCM",
+    product: "Tinh Dầu Dubai Công Chúa",
+    rating: 5,
+    comment: "Chai bên ngoài nhìn sang lắm luôn, mua làm quà tặng bạn ai cũng hỏi. Chấm chút xíu cổ tay mà thơm nguyên ngày."
+  },
+  {
+    name: "Anh Quốc Bảo",
+    area: "Thủ Đức, TP.HCM",
+    product: "Set 3 Ống Chiết 10ml",
+    rating: 5,
+    comment: "Tư vấn Zalo nhiệt tình, chọn trúng 3 mùi hợp gu. Mua chiết dùng thử trước rồi chắc chắn quay lại lấy chai Fullbox Khamrah."
+  }
+];

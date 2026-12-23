@@ -2,6 +2,7 @@
   const CONFIG = window.DUBAI_CONFIG || {};
   const BANNERS = window.DUBAI_BANNERS || [];
   const CATEGORIES = window.DUBAI_CATEGORIES || [];
+  const REVIEWS = window.DUBAI_REVIEWS || [];
   let PRODUCTS = Array.isArray(window.DUBAI_PRODUCTS) ? [...window.DUBAI_PRODUCTS] : [];
   const STORAGE_KEY = "kicashop_dubai_cart_v1";
   const SHEET_CACHE_KEY = "kicashop_dubai_sheet_products_v1";
@@ -16,6 +17,7 @@
   const sliderTrackEl = document.getElementById("sliderTrack");
   const sliderDotsEl = document.getElementById("sliderDots");
   const catContainerEl = document.getElementById("categorySectionsContainer");
+  const reviewsGridEl = document.getElementById("reviewsGrid");
   const searchInputEl = document.getElementById("searchInput");
   const searchResultsSectionEl = document.getElementById("searchResultsSection");
   const searchResultsTitleEl = document.getElementById("searchResultsTitle");
@@ -209,6 +211,29 @@
         </div>
       </article>
     `;
+  }
+
+  function renderReviews() {
+    if (!reviewsGridEl) return;
+    if (!REVIEWS.length) {
+      const sec = document.getElementById("danh-gia");
+      if (sec) sec.hidden = true;
+      return;
+    }
+    reviewsGridEl.innerHTML = REVIEWS.map((r) => {
+      const stars = "★".repeat(Math.max(1, Math.min(5, r.rating || 5)));
+      return `
+        <article class="review-card">
+          <div class="review-stars" aria-label="${r.rating || 5} sao">${stars}</div>
+          <p class="review-comment">“${escapeHtml(r.comment)}”</p>
+          <span class="review-product">Đã mua: ${escapeHtml(r.product)}</span>
+          <div class="review-author">
+            <strong>${escapeHtml(r.name)}</strong>
+            <span>${escapeHtml(r.area)}</span>
+          </div>
+        </article>
+      `;
+    }).join("");
   }
 
   function renderCategorySections() {
@@ -713,10 +738,14 @@
       const contactPhone = document.getElementById("contactPhoneLink");
       contactPhone.textContent = CONFIG.phoneDisplay;
       contactPhone.href = `tel:${CONFIG.phoneRaw}`;
+      const floatCall = document.getElementById("floatCallBtn");
+      if (floatCall) floatCall.href = `tel:${CONFIG.phoneRaw}`;
     }
     if (CONFIG.zaloUrl) {
       document.getElementById("contactZaloBtn").href = CONFIG.zaloUrl;
       successZaloBtnEl.href = CONFIG.zaloUrl;
+      const floatZalo = document.getElementById("floatZaloBtn");
+      if (floatZalo) floatZalo.href = CONFIG.zaloUrl;
     }
     if (CONFIG.deliveryScope) {
       document.getElementById("deliveryScopeText").textContent = CONFIG.deliveryScope;
@@ -727,6 +756,7 @@
   applyConfig();
   renderSlider();
   renderCategorySections();
+  renderReviews();
   renderCart();
   syncProductsFromSheet();
 })();
