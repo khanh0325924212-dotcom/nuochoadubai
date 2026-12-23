@@ -655,14 +655,20 @@
         if (voucherEval.valid) {
           voucherMsgEl.textContent = voucherEval.message;
           voucherMsgEl.className = "voucher-msg is-ok";
+          if (applyVoucherBtnEl) applyVoucherBtnEl.hidden = true;
+          if (voucherInputEl) voucherInputEl.readOnly = true;
         } else {
           voucherMsgEl.textContent = voucherEval.reason;
           voucherMsgEl.className = "voucher-msg is-err";
+          if (applyVoucherBtnEl) applyVoucherBtnEl.hidden = false;
+          if (voucherInputEl) voucherInputEl.readOnly = false;
         }
         if (removeVoucherBtnEl) removeVoucherBtnEl.hidden = false;
       } else {
         voucherMsgEl.hidden = true;
+        if (applyVoucherBtnEl) applyVoucherBtnEl.hidden = false;
         if (removeVoucherBtnEl) removeVoucherBtnEl.hidden = true;
+        if (voucherInputEl) voucherInputEl.readOnly = false;
       }
     }
 
