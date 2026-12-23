@@ -18,7 +18,7 @@ window.DUBAI_CONFIG = {
    * Dán link Web App từ Google Apps Script vào đây.
    * Link này vừa dùng để lưu đơn + báo Gmail, vừa tự tải bảng giá mới nhất từ tab "SanPham".
    */
-  googleSheetsWebAppUrl: "",
+  googleSheetsWebAppUrl: "https://script.google.com/macros/s/AKfycbyUZeiG2AIkRSmqT0vYBiQmAOMi-mxWb1mMBdtmr6rfq89TJjWe3fC_ltHuEbFhK6rrxw/exec",
 
   // Tự động đồng bộ danh sách sản phẩm & giá từ tab "SanPham" trên Google Sheets
   loadProductsFromSheet: true,
@@ -29,8 +29,8 @@ window.DUBAI_CONFIG = {
    * Mã bankId phổ biến: "MB", "VCB", "TCB", "ACB", "BIDV", "ICB" (VietinBank), "VPB", "TPB", "STB" (Sacombank), "VIB"
    */
   vietQR: {
-    bankId: "",
-    accountNo: "",
-    accountName: "" // Viết hoa không dấu, ví dụ: "TRAN QUOC KHANH"
+    bankId: "VCB",
+    accountNo: "0071001030650",
+    accountName: "TRAN QUOC KHANH" // Viết hoa không dấu, ví dụ: "TRAN QUOC KHANH"
   }
 };
