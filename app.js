@@ -9,6 +9,9 @@
 
   const state = {
     slideIndex: 0,
+    brandFilter: "all",
+    priceFilter: "all",
+    sortBy: "default",
     cart: loadCart(), // { "productId::variantIndex": qty }
     lastOrderText: ""
   };
@@ -23,6 +26,9 @@
   const searchResultsTitleEl = document.getElementById("searchResultsTitle");
   const searchResultsSubEl = document.getElementById("searchResultsSub");
   const searchResultsGridEl = document.getElementById("searchResultsGrid");
+  const brandFilterPillsEl = document.getElementById("brandFilterPills");
+  const priceFilterPillsEl = document.getElementById("priceFilterPills");
+  const sortSelectEl = document.getElementById("sortSelect");
 
   const headerCartCountEl = document.getElementById("headerCartCount");
   const mobileCartBarEl = document.getElementById("mobileCartBar");
@@ -256,15 +262,57 @@
     }).join("");
   }
 
-  function handleSearch(query) {
-    const kw = query.trim().toLowerCase();
-    if (!kw) {
+  function renderBrandFilters() {
+    if (!brandFilterPillsEl) return;
+    const brands = Array.from(new Set(PRODUCTS.map((p) => (p.brand || "").trim()).filter(Boolean)));
+    const allBrands = [{ value: "all", label: "Tất cả" }, ...brands.map((b) => ({ value: b, label: b }))];
+    brandFilterPillsEl.innerHTML = allBrands
+      .map(
+        (b) => `
+      <button type="button" class="pill-btn ${state.brandFilter === b.value ? "is-active" : ""}" data-brand="${escapeHtml(b.value)}">
+        ${escapeHtml(b.label)}
+      </button>
+    `
+      )
+      .join("");
+  }
+
+  function getProductBasePrice(product) {
+    // Giá bản chính (Fullbox / bản đầu tiên) để lọc theo khoảng giá chính xác
+    return product.variants && product.variants[0] ? product.variants[0].price : 0;
+  }
+
+  function matchesPriceFilter(product, filter) {
+    if (filter === "all") return true;
+    const variants = product.variants || [];
+    const mainPrice = getProductBasePrice(product);
+    if (filter === "chiet") {
+      return variants.some((v) => /chiết|10ml|12ml|15ml|bỏ túi/i.test(v.label));
+    }
+    if (filter === "under-500") return mainPrice < 500000;
+    if (filter === "500-800") return mainPrice >= 500000 && mainPrice <= 800000;
+    if (filter === "over-800") return mainPrice > 800000;
+    return true;
+  }
+
+  function applyFilters() {
+    const kw = (searchInputEl.value || "").trim().toLowerCase();
+    const isFiltering =
+      Boolean(kw) ||
+      state.brandFilter !== "all" ||
+      state.priceFilter !== "all" ||
+      state.sortBy !== "default";
+
+    if (!isFiltering) {
       searchResultsSectionEl.hidden = true;
       catContainerEl.hidden = false;
       return;
     }
 
-    const matches = PRODUCTS.filter((p) => {
+    let matches = PRODUCTS.filter((p) => {
+      if (state.brandFilter !== "all" && p.brand !== state.brandFilter) return false;
+      if (!matchesPriceFilter(p, state.priceFilter)) return false;
+      if (!kw) return true;
       const text = [
         p.name,
         p.brand,
@@ -279,13 +327,30 @@
       return text.includes(kw);
     });
 
+    if (state.sortBy === "price-asc") {
+      matches = [...matches].sort((a, b) => getProductBasePrice(a) - getProductBasePrice(b));
+    } else if (state.sortBy === "price-desc") {
+      matches = [...matches].sort((a, b) => getProductBasePrice(b) - getProductBasePrice(a));
+    }
+
     catContainerEl.hidden = true;
     searchResultsSectionEl.hidden = false;
-    searchResultsTitleEl.textContent = `Kết quả cho "${query.trim()}"`;
+
+    const titleParts = [];
+    if (state.brandFilter !== "all") titleParts.push(`Hãng ${state.brandFilter}`);
+    if (state.priceFilter === "chiet") titleParts.push("Có chiết / Bỏ túi");
+    if (state.priceFilter === "under-500") titleParts.push("Dưới 500k");
+    if (state.priceFilter === "500-800") titleParts.push("500k – 800k");
+    if (state.priceFilter === "over-800") titleParts.push("Trên 800k");
+    if (kw) titleParts.push(`"${searchInputEl.value.trim()}"`);
+
+    searchResultsTitleEl.textContent = titleParts.length
+      ? `Lọc: ${titleParts.join(" · ")}`
+      : "Tất cả sản phẩm (đã sắp xếp)";
     searchResultsSubEl.textContent = `Tìm thấy ${matches.length} sản phẩm phù hợp.`;
 
     if (matches.length === 0) {
-      searchResultsGridEl.innerHTML = `<p style="grid-column:1/-1;color:var(--ink-sub)">Chưa tìm thấy chai phù hợp. Bạn thử tìm theo từ khóa như "Lattafa", "Armaf", "vani", "trầm" hoặc "tinh dầu" nhé.</p>`;
+      searchResultsGridEl.innerHTML = `<p style="grid-column:1/-1;color:var(--ink-sub)">Chưa có chai nào khớp bộ lọc này. Bạn thử đổi hãng hoặc mức giá khác nhé.</p>`;
     } else {
       searchResultsGridEl.innerHTML = matches.map(productCardHtml).join("");
     }
@@ -543,10 +608,50 @@
   catContainerEl.addEventListener("click", handleProductAreaClick);
   searchResultsGridEl.addEventListener("click", handleProductAreaClick);
 
-  searchInputEl.addEventListener("input", (e) => handleSearch(e.target.value));
+  searchInputEl.addEventListener("input", () => applyFilters());
+
+  if (brandFilterPillsEl) {
+    brandFilterPillsEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-brand]");
+      if (!btn) return;
+      state.brandFilter = btn.dataset.brand;
+      renderBrandFilters();
+      applyFilters();
+    });
+  }
+
+  if (priceFilterPillsEl) {
+    priceFilterPillsEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-price]");
+      if (!btn) return;
+      state.priceFilter = btn.dataset.price;
+      priceFilterPillsEl.querySelectorAll(".pill-btn").forEach((b) => {
+        b.classList.toggle("is-active", b.dataset.price === state.priceFilter);
+      });
+      applyFilters();
+    });
+  }
+
+  if (sortSelectEl) {
+    sortSelectEl.addEventListener("change", (e) => {
+      state.sortBy = e.target.value;
+      applyFilters();
+    });
+  }
+
   document.getElementById("clearSearchBtn").addEventListener("click", () => {
     searchInputEl.value = "";
-    handleSearch("");
+    state.brandFilter = "all";
+    state.priceFilter = "all";
+    state.sortBy = "default";
+    if (sortSelectEl) sortSelectEl.value = "default";
+    renderBrandFilters();
+    if (priceFilterPillsEl) {
+      priceFilterPillsEl.querySelectorAll(".pill-btn").forEach((b) => {
+        b.classList.toggle("is-active", b.dataset.price === "all");
+      });
+    }
+    applyFilters();
   });
 
   cartItemsEl.addEventListener("click", (e) => {
@@ -718,8 +823,9 @@
         } catch {
           // ignore
         }
+        renderBrandFilters();
         renderCategorySections();
-        if (searchInputEl.value.trim()) handleSearch(searchInputEl.value);
+        applyFilters();
         renderCart();
       }
     } catch {
@@ -755,6 +861,7 @@
 
   applyConfig();
   renderSlider();
+  renderBrandFilters();
   renderCategorySections();
   renderReviews();
   renderCart();

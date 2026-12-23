@@ -95,7 +95,41 @@
       </div>
     </section>
 
-    <!-- Khu vực tìm kiếm (chỉ hiện khi gõ từ khóa) -->
+    <!-- Thanh lọc nhanh theo Hãng, Mức giá & Sắp xếp -->
+    <section class="filter-bar-section" id="bo-loc" aria-label="Bộ lọc sản phẩm">
+      <div class="container filter-bar">
+        <div class="filter-group">
+          <span class="filter-label">Hãng:</span>
+          <div class="filter-pills" id="brandFilterPills">
+            <!-- Tự render theo danh sách hãng trong sản phẩm -->
+          </div>
+        </div>
+
+        <div class="filter-group filter-group-row2">
+          <div class="filter-group-inner">
+            <span class="filter-label">Mức giá:</span>
+            <div class="filter-pills" id="priceFilterPills">
+              <button type="button" class="pill-btn is-active" data-price="all">Tất cả</button>
+              <button type="button" class="pill-btn" data-price="chiet">Có chiết / Bỏ túi</button>
+              <button type="button" class="pill-btn" data-price="under-500">Dưới 500k</button>
+              <button type="button" class="pill-btn" data-price="500-800">500k – 800k</button>
+              <button type="button" class="pill-btn" data-price="over-800">Trên 800k</button>
+            </div>
+          </div>
+
+          <div class="filter-sort">
+            <label for="sortSelect" class="filter-label">Sắp xếp:</label>
+            <select id="sortSelect" class="sort-select">
+              <option value="default">Mặc định</option>
+              <option value="price-asc">Giá thấp → cao</option>
+              <option value="price-desc">Giá cao → thấp</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Khu vực tìm kiếm / lọc (chỉ hiện khi gõ từ khóa hoặc chọn bộ lọc) -->
     <section class="search-results-section" id="searchResultsSection" hidden>
       <div class="container">
         <div class="cat-heading-row">
@@ -103,7 +137,7 @@
             <h2 id="searchResultsTitle">Kết quả tìm kiếm</h2>
             <p class="cat-subtitle" id="searchResultsSub"></p>
           </div>
-          <button type="button" class="btn btn-outline" id="clearSearchBtn">Xóa tìm kiếm</button>
+          <button type="button" class="btn btn-outline" id="clearSearchBtn">Đặt lại bộ lọc</button>
         </div>
         <div class="product-grid" id="searchResultsGrid"></div>
       </div>
