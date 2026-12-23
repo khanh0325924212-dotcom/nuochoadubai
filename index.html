@@ -344,17 +344,35 @@
             <textarea id="customerNote" rows="2" placeholder="Ví dụ: Gói làm quà tặng, ghi tên 3 mùi nếu đặt set chiết..."></textarea>
           </div>
 
+          <div class="voucher-box">
+            <label for="voucherInput">Mã giảm giá / Voucher</label>
+            <div class="voucher-row">
+              <input type="text" id="voucherInput" placeholder="Nhập mã (vd: KICA30, DUBAI10)" autocomplete="off">
+              <button type="button" class="btn btn-outline voucher-apply-btn" id="applyVoucherBtn">Áp dụng</button>
+              <button type="button" class="btn btn-outline voucher-apply-btn" id="removeVoucherBtn" hidden>Gỡ</button>
+            </div>
+            <p class="voucher-msg" id="voucherMsg" hidden></p>
+          </div>
+
           <div class="order-summary">
             <div class="summary-row">
               <span>Tổng số lượng</span>
               <span id="summaryItemCount">0 sản phẩm</span>
             </div>
             <div class="summary-row">
+              <span>Tạm tính</span>
+              <span id="summarySubtotal">0đ</span>
+            </div>
+            <div class="summary-row summary-discount" id="summaryDiscountRow" hidden>
+              <span id="summaryDiscountLabel">Giảm giá</span>
+              <span id="summaryDiscountValue">-0đ</span>
+            </div>
+            <div class="summary-row">
               <span>Phí giao hàng</span>
               <span id="summaryShipping">Báo phí khi xác nhận</span>
             </div>
             <div class="summary-row summary-total">
-              <span>Tạm tính</span>
+              <span>Tổng thanh toán</span>
               <strong id="summaryTotalPrice">0đ</strong>
             </div>
           </div>

@@ -328,3 +328,35 @@ window.DUBAI_REVIEWS = [
     comment: "Tư vấn Zalo nhiệt tình, chọn trúng 3 mùi hợp gu. Mua chiết dùng thử trước rồi chắc chắn quay lại lấy chai Fullbox Khamrah."
   }
 ];
+
+/**
+ * Danh sách Mã giảm giá / Voucher — bạn có thể thêm, sửa hoặc xóa mã tại đây.
+ * type:
+ *   - "fixed"    : giảm số tiền cố định (value = số tiền VNĐ)
+ *   - "percent"  : giảm theo % (value = phần trăm, maxDiscount = giảm tối đa)
+ *   - "freeship" : miễn phí giao hàng toàn quốc
+ */
+window.DUBAI_VOUCHERS = [
+  {
+    code: "KICA30",
+    type: "fixed",
+    value: 30000,
+    minOrder: 500000,
+    desc: "Giảm 30.000đ cho đơn từ 500.000đ"
+  },
+  {
+    code: "DUBAI10",
+    type: "percent",
+    value: 10,
+    maxDiscount: 100000,
+    minOrder: 300000,
+    desc: "Giảm 10% (tối đa 100.000đ) cho đơn từ 300.000đ"
+  },
+  {
+    code: "FREESHIP",
+    type: "freeship",
+    value: 0,
+    minOrder: 100000,
+    desc: "Miễn phí giao hàng toàn quốc"
+  }
+];

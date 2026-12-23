@@ -1414,6 +1414,66 @@ button {
   font-size: 13.5px;
 }
 
+.voucher-box {
+  margin: 14px 0 6px;
+}
+
+.voucher-box label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 500;
+  margin-bottom: 5px;
+}
+
+.voucher-row {
+  display: flex;
+  gap: 8px;
+}
+
+.voucher-row input {
+  flex: 1;
+  padding: 9px 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--bg-ivory);
+  color: var(--ink-main);
+  text-transform: uppercase;
+}
+
+.voucher-row input:focus {
+  background: var(--bg-white);
+  border-color: var(--accent-gold);
+  outline: none;
+}
+
+.voucher-apply-btn {
+  padding: 9px 14px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.voucher-msg {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+}
+
+.voucher-msg.is-ok {
+  color: #1F5B33;
+}
+
+.voucher-msg.is-err {
+  color: var(--accent-burgundy);
+}
+
+.summary-discount {
+  color: #1F5B33;
+  font-weight: 500;
+}
+
+.summary-discount[hidden] {
+  display: none;
+}
+
 .summary-row {
   display: flex;
   justify-content: space-between;

@@ -3,6 +3,7 @@
   const BANNERS = window.DUBAI_BANNERS || [];
   const CATEGORIES = window.DUBAI_CATEGORIES || [];
   const REVIEWS = window.DUBAI_REVIEWS || [];
+  const VOUCHERS = [...(window.DUBAI_VOUCHERS || []), ...(CONFIG.vouchers || [])];
   let PRODUCTS = Array.isArray(window.DUBAI_PRODUCTS) ? [...window.DUBAI_PRODUCTS] : [];
   const STORAGE_KEY = "kicashop_dubai_cart_v1";
   const SHEET_CACHE_KEY = "kicashop_dubai_sheet_products_v1";
@@ -13,6 +14,7 @@
     priceFilter: "all",
     sortBy: "default",
     quiz: { gender: "", scent: "", occasion: "" },
+    appliedVoucherCode: "",
     cart: loadCart(), // { "productId::variantIndex": qty }
     lastOrderText: ""
   };
@@ -45,9 +47,17 @@
   const freeshipBannerEl = document.getElementById("freeshipBanner");
   const checkoutFormEl = document.getElementById("checkoutForm");
   const summaryItemCountEl = document.getElementById("summaryItemCount");
+  const summarySubtotalEl = document.getElementById("summarySubtotal");
+  const summaryDiscountRowEl = document.getElementById("summaryDiscountRow");
+  const summaryDiscountLabelEl = document.getElementById("summaryDiscountLabel");
+  const summaryDiscountValueEl = document.getElementById("summaryDiscountValue");
   const summaryShippingEl = document.getElementById("summaryShipping");
   const summaryTotalPriceEl = document.getElementById("summaryTotalPrice");
   const submitOrderBtnEl = document.getElementById("submitOrderBtn");
+  const voucherInputEl = document.getElementById("voucherInput");
+  const applyVoucherBtnEl = document.getElementById("applyVoucherBtn");
+  const removeVoucherBtnEl = document.getElementById("removeVoucherBtn");
+  const voucherMsgEl = document.getElementById("voucherMsg");
 
   const productModalEl = document.getElementById("productModal");
   const productModalBodyEl = document.getElementById("productModalBody");
@@ -135,15 +145,51 @@
     return list;
   }
 
+  function evaluateVoucher(code, subtotal) {
+    const clean = String(code || "").trim().toUpperCase();
+    if (!clean) return { valid: false, reason: "" };
+    const found = VOUCHERS.find((v) => String(v.code || "").toUpperCase() === clean);
+    if (!found) {
+      return { valid: false, reason: `Mã "${clean}" không tồn tại hoặc đã hết hạn.` };
+    }
+    const minOrder = Number(found.minOrder) || 0;
+    if (subtotal < minOrder) {
+      return {
+        valid: false,
+        reason: `Mã ${found.code} áp dụng cho đơn từ ${formatVND(minOrder)} (còn thiếu ${formatVND(minOrder - subtotal)}).`
+      };
+    }
+    let discount = 0;
+    if (found.type === "fixed") {
+      discount = Math.min(subtotal, Number(found.value) || 0);
+    } else if (found.type === "percent") {
+      const pct = Math.round((subtotal * (Number(found.value) || 0)) / 100);
+      discount = found.maxDiscount ? Math.min(pct, Number(found.maxDiscount)) : pct;
+      discount = Math.min(subtotal, discount);
+    }
+    return {
+      valid: true,
+      voucher: found,
+      discount,
+      freeShip: found.type === "freeship",
+      message: `Đã áp dụng mã ${found.code}: ${found.desc || (discount > 0 ? `giảm ${formatVND(discount)}` : "ưu đãi đặc biệt")}.`
+    };
+  }
+
   function getCartMetrics() {
     const entries = getCartEntries();
     let totalQty = 0;
-    let totalPrice = 0;
+    let subtotal = 0;
     for (const item of entries) {
       totalQty += item.qty;
-      totalPrice += item.variant.price * item.qty;
+      subtotal += item.variant.price * item.qty;
     }
-    return { entries, totalQty, totalPrice };
+    const voucherEval = state.appliedVoucherCode
+      ? evaluateVoucher(state.appliedVoucherCode, subtotal)
+      : { valid: false, discount: 0, freeShip: false };
+    const discount = voucherEval.valid ? voucherEval.discount : 0;
+    const totalPrice = Math.max(0, subtotal - discount);
+    return { entries, totalQty, subtotal, discount, totalPrice, voucherEval };
   }
 
   // ===== Banner Slider =====
@@ -533,8 +579,9 @@
 
   // ===== Cart Drawer =====
   function renderCart() {
-    const { entries, totalQty, totalPrice } = getCartMetrics();
+    const { entries, totalQty, subtotal, discount, totalPrice, voucherEval } = getCartMetrics();
     const threshold = CONFIG.freeShipThresholdQty || 2;
+    const isFreeShip = totalQty >= threshold || Boolean(voucherEval.valid && voucherEval.freeShip);
 
     headerCartCountEl.textContent = String(totalQty);
     mobileCartCountEl.textContent = String(totalQty);
@@ -590,7 +637,40 @@
       .join("");
 
     summaryItemCountEl.textContent = `${totalQty} sản phẩm`;
-    summaryShippingEl.textContent = totalQty >= threshold ? "Miễn phí toàn quốc" : "Báo phí khi xác nhận";
+    if (summarySubtotalEl) summarySubtotalEl.textContent = formatVND(subtotal);
+
+    if (summaryDiscountRowEl) {
+      if (voucherEval.valid && discount > 0) {
+        summaryDiscountRowEl.hidden = false;
+        summaryDiscountLabelEl.textContent = `Giảm giá (${voucherEval.voucher.code})`;
+        summaryDiscountValueEl.textContent = `-${formatVND(discount)}`;
+      } else {
+        summaryDiscountRowEl.hidden = true;
+      }
+    }
+
+    if (voucherMsgEl) {
+      if (state.appliedVoucherCode) {
+        voucherMsgEl.hidden = false;
+        if (voucherEval.valid) {
+          voucherMsgEl.textContent = voucherEval.message;
+          voucherMsgEl.className = "voucher-msg is-ok";
+        } else {
+          voucherMsgEl.textContent = voucherEval.reason;
+          voucherMsgEl.className = "voucher-msg is-err";
+        }
+        if (removeVoucherBtnEl) removeVoucherBtnEl.hidden = false;
+      } else {
+        voucherMsgEl.hidden = true;
+        if (removeVoucherBtnEl) removeVoucherBtnEl.hidden = true;
+      }
+    }
+
+    summaryShippingEl.textContent = isFreeShip
+      ? voucherEval.valid && voucherEval.freeShip && totalQty < threshold
+        ? `Miễn phí (Mã ${voucherEval.voucher.code})`
+        : "Miễn phí toàn quốc"
+      : "Báo phí khi xác nhận";
     summaryTotalPriceEl.textContent = formatVND(totalPrice);
     checkoutFormEl.hidden = false;
   }
@@ -627,7 +707,13 @@
       itemLines,
       `--------------------`,
       `Tổng số lượng: ${order.totalQty} sản phẩm`,
-      `Tạm tính: ${formatVND(order.totalPrice)}`,
+      ...(order.voucherCode
+        ? [
+            `Tạm tính: ${formatVND(order.subtotal)}`,
+            `Mã giảm giá: ${order.voucherCode}${order.discount > 0 ? ` (-${formatVND(order.discount)})` : " (Freeship)"}`
+          ]
+        : []),
+      `Tổng thanh toán: ${formatVND(order.totalPrice)}`,
       `Giao hàng: ${order.shippingNote}`,
       `Khách hàng: ${order.customerName}`,
       `SĐT: ${order.customerPhone}`,
@@ -821,13 +907,13 @@
 
   checkoutFormEl.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const { entries, totalQty, totalPrice } = getCartMetrics();
+    const { entries, totalQty, subtotal, discount, totalPrice, voucherEval } = getCartMetrics();
     if (!entries.length) return;
 
     const name = document.getElementById("customerName").value.trim();
     const phone = document.getElementById("customerPhone").value.trim();
     const address = document.getElementById("customerAddress").value.trim();
-    const note = document.getElementById("customerNote").value.trim();
+    const rawNote = document.getElementById("customerNote").value.trim();
     if (!name || !phone || !address) {
       showToast("Vui lòng nhập đủ tên, SĐT và địa chỉ nhận hàng.");
       return;
@@ -837,16 +923,25 @@
     submitOrderBtnEl.textContent = "Đang tạo đơn hàng...";
 
     const threshold = CONFIG.freeShipThresholdQty || 2;
+    const voucherCode = voucherEval.valid ? voucherEval.voucher.code : "";
+    const isFreeShip = totalQty >= threshold || Boolean(voucherEval.valid && voucherEval.freeShip);
+    const noteWithVoucher = voucherCode
+      ? `${rawNote ? rawNote + " | " : ""}Voucher: ${voucherCode}${discount > 0 ? ` (-${formatVND(discount)})` : " (Freeship)"}`
+      : rawNote;
+
     const order = {
       orderCode: generateOrderCode(),
       createdAt: new Date().toLocaleString("vi-VN"),
       customerName: name,
       customerPhone: phone,
       customerAddress: address,
-      customerNote: note,
+      customerNote: noteWithVoucher,
+      voucherCode,
+      subtotal,
+      discount,
       totalQty,
       totalPrice,
-      shippingNote: totalQty >= threshold ? "Freeship toàn quốc" : "Báo phí theo khu vực",
+      shippingNote: isFreeShip ? "Freeship toàn quốc" : "Báo phí theo khu vực",
       items: entries.map(({ product, variant, qty }) => ({
         id: product.id,
         name: product.name,
@@ -866,6 +961,8 @@
     ]);
 
     state.cart = {};
+    state.appliedVoucherCode = "";
+    if (voucherInputEl) voucherInputEl.value = "";
     saveCart();
     renderCart();
     checkoutFormEl.reset();
@@ -912,6 +1009,32 @@
     const ok = await copyToClipboard(state.lastOrderText);
     showToast(ok ? "Đã sao chép nội dung đơn hàng" : "Không thể sao chép tự động");
   });
+
+  if (applyVoucherBtnEl && voucherInputEl) {
+    applyVoucherBtnEl.addEventListener("click", () => {
+      const code = voucherInputEl.value.trim().toUpperCase();
+      if (!code) {
+        showToast("Vui lòng nhập mã giảm giá");
+        return;
+      }
+      state.appliedVoucherCode = code;
+      renderCart();
+    });
+    voucherInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        applyVoucherBtnEl.click();
+      }
+    });
+  }
+
+  if (removeVoucherBtnEl) {
+    removeVoucherBtnEl.addEventListener("click", () => {
+      state.appliedVoucherCode = "";
+      if (voucherInputEl) voucherInputEl.value = "";
+      renderCart();
+    });
+  }
 
   if (copyBankAccBtnEl) {
     copyBankAccBtnEl.addEventListener("click", async () => {
