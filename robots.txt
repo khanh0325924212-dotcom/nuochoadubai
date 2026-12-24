@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://khanh0325924212-dotcom.github.io/nuochoadubai/sitemap.xml
